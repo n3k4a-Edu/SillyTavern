@@ -2739,9 +2739,10 @@ function normalizeTagName(name) {
 
     // Normalize the tag name by trimming, converting spaces to hyphens, replacing accented characters, removing special characters, and converting to lowercase
     return name.trim()
-        .normalize('NFD') // Normalize accented characters
-        .replace(/[\u0300-\u036f]/g, '') // Remove diacritical marks
-        .replace(/[^a-zA-Z0-9\s_-]/g, '') // Remove special characters except spaces, underscores, and hyphens
+        .normalize('NFKD') // Normalize accented characters, and characters that attribute names can't contain, like ª
+        .replace(/(\p{Script=Latin})[\u0300-\u036f]+/gu, '$1') // Remove diacritical marks from Latin letters. In other scripts they can make another letter, like й
+        .normalize('NFC') // Put the letters of other scripts back together
+        .replace(/[^\p{L}\p{M}\p{Nd}\s_-]/gu, '') // Remove special characters except spaces, underscores, and hyphens
         .replace(/[\s_]+/g, '-') // Replace spaces and underscores with hyphens
         .toLowerCase();
 }
